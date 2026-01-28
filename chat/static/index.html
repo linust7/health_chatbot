@@ -1,0 +1,614 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f8ff;
+            color: #333;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            display: flex;
+            width: 80%;
+            max-width: 1000px;
+            margin-top: 20px;
+            gap: 20px;
+        }
+
+        .sidebar {
+            flex: 1;
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .chat-container {
+            flex: 2;
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .faq-container h2, .chat-container h2 {
+            color: #4CAF50;
+        }
+
+        .faq-container .faq-question {
+            padding: 10px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background-color: #f0f0f0;
+            transition: background-color 0.3s;
+        }
+
+        .faq-container .faq-question:hover {
+            background-color: #e0e0e0;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 5px 0;
+        }
+
+        .user {
+            background-color: #e6f3ff;
+            text-align: right;
+        }
+
+        .bot {
+            background-color: #f0f0f0;
+        }
+
+        .input-container {
+            display: flex;
+        }
+
+        #user-input {
+            flex-grow: 1;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        #send-button, #voice-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            color: white;
+            border-radius: 5px;
+        }
+        .message.bot {
+        background-color: #f0f8ff;
+    border-left: 4px solid #007bff;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    font-style: italic;
+}
+
+.message.user {
+    background-color: #e6ffe6;
+    text-align: right;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+}
+
+
+        #send-button {
+            background-color: #4CAF50;
+        }
+
+        #voice-button {
+            background-color: #FFA500;
+            position: relative;
+        }
+
+        /* Mic animation */
+        #voice-button.listening::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: -5px;
+            right: -5px;
+            background: #FF4500;
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.5);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* Scrollbars */
+        .sidebar::-webkit-scrollbar, .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb, .chat-messages::-webkit-scrollbar-thumb {
+            background-color: #4CAF50;
+            border-radius: 10px;
+        }
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+        }
+
+        #login-button {
+            background-color: #4CAF50;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #login-button:hover {
+            background-color: #45a049;
+        }
+        .language-selector {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .language-selector select {
+            padding: 5px;
+            font-size: 14px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="language-selector">
+        <select id="language-dropdown">
+            <option value="en">English</option>
+<option value="hi">हिन्दी (Hindi)</option>
+<option value="kn">ಕನ್ನಡ (Kannada)</option>
+<option value="te">తెలుగు (Telugu)</option>
+<option value="ta">தமிழ் (Tamil)</option>
+<option value="ml">മലയാളം (Malayalam)</option>
+<option value="bn">বাংলা (Bengali)</option>
+<option value="gu">ગુજરાતી (Gujarati)</option>
+<option value="mr">मराठी (Marathi)</option>
+<option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+<option value="or">ଓଡ଼ିଆ (Odia)</option>
+<option value="as">অসমীয়া (Assamese)</option>
+<option value="ur">اردو (Urdu)</option>
+<option value="fr">Français (French)</option>
+<option value="es">Español (Spanish)</option>
+<option value="de">Deutsch (German)</option>
+<option value="zh">中文 (Chinese)</option>
+<option value="ja">日本語 (Japanese)</option>
+<option value="ko">한국어 (Korean)</option>
+<option value="ar">العربية (Arabic)</option>
+<option value="ru">Русский (Russian)</option>
+<option value="pt">Português (Portuguese)</option>
+<option value="it">Italiano (Italian)</option>
+
+        </select>        
+    </div>
+    <div class="container">
+        <div class="sidebar faq-container">
+            <h2 id="faq-title">FAQs</h2>
+            <div id="faq-list"></div>
+            <div class="login-footer">
+                <button id="login-button" onclick="location.href='/login'">Admin Login</button>
+            </div>
+        </div>
+        <div class="chat-container">
+            <h2 id="chat-title">Chat</h2>
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="input-container">
+                <input type="text" id="user-input" placeholder="Type your message...">
+                <button id="send-button">Send</button>
+                <button id="voice-button">🎤</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const OPENAI_API_KEY = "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"; // Replace with your OpenAI API key
+    
+        // Translations for static UI elements
+        const translations = {
+    en: { faqTitle: "FAQs", chatTitle: "Chat", loginButton: "Admin Login", sendButton: "Send", placeholder: "Type your message..." },
+    hi: { faqTitle: "प्रश्नोत्तर", chatTitle: "चैट", loginButton: "प्रशासक लॉगिन", sendButton: "भेजें", placeholder: "अपना संदेश लिखें..." },
+    en: { faqTitle: "FAQs", chatTitle: "Chat", loginButton: "Admin Login", sendButton: "Send", placeholder: "Type your message..." },
+    hi: { faqTitle: "प्रश्नोत्तर", chatTitle: "चैट", loginButton: "प्रशासक लॉगिन", sendButton: "भेजें", placeholder: "अपना संदेश लिखें..." },
+    kn: { faqTitle: "ಪ್ರಶ್ನೋತ್ತರಗಳು", chatTitle: "ಚಾಟ್", loginButton: "ನಿರ್ವಹಣೆ ಲಾಗಿನ್", sendButton: "ಕಳುಹಿಸಿ", placeholder: "ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಬರೆಯಿರಿ..." },
+    te: { faqTitle: "ప్రశ్నలు", chatTitle: "చాట్", loginButton: "అడ్మిన్ లాగిన్", sendButton: "పంపండి", placeholder: "మీ సందేశాన్ని టైప్ చేయండి..." },
+    ta: { faqTitle: "வினவல்கள்", chatTitle: "அரட்டை", loginButton: "நிர்வாகி உள்நுழைவு", sendButton: "அனுப்பு", placeholder: "உங்கள் செய்தியை உள்ளிடுங்கள்..." },
+    ml: { faqTitle: "ചോദ്യങ്ങൾ", chatTitle: "സംസാരം", loginButton: "അഡ്മിൻ ലോഗിൻ", sendButton: "അയക്കുക", placeholder: "നിങ്ങളുടെ സന്ദേശം ടൈപ്പ് ചെയ്യുക..." },
+    bn: { faqTitle: "প্রশ্নোত্তর", chatTitle: "চ্যাট", loginButton: "অ্যাডমিন লগইন", sendButton: "পাঠান", placeholder: "আপনার বার্তা টাইপ করুন..." },
+    gu: { faqTitle: "પ્રશ્નોત્તરી", chatTitle: "ચેટ", loginButton: "એડમિન લોગિન", sendButton: "મોકલો", placeholder: "તમારો સંદેશ લખો..." },
+    mr: { faqTitle: "प्रश्नोत्तरे", chatTitle: "चॅट", loginButton: "प्रशासन लॉगिन", sendButton: "पाठवा", placeholder: "आपला संदेश टाइप करा..." },
+    pa: { faqTitle: "ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ", chatTitle: "ਗੱਲਬਾਤ", loginButton: "ਐਡਮਿਨ ਲਾਗਇਨ", sendButton: "ਭੇਜੋ", placeholder: "ਆਪਣਾ ਸੁਨੇਹਾ ਲਿਖੋ..." },
+    or: { faqTitle: "ପ୍ରଶ୍ନୋତ୍ତର", chatTitle: "ଆଳୋଚନା", loginButton: "ପ୍ରଶାସକ ଲଗଇନ୍", sendButton: "ପଠାନ୍ତୁ", placeholder: "ଆପଣଙ୍କ ସନ୍ଦେଶ ଟାଇପ୍ କରନ୍ତୁ..." },
+    as: { faqTitle: "প্ৰশ্নোত্তৰ", chatTitle: "চাট", loginButton: "এডমিন লগইন", sendButton: "পঠিয়াওক", placeholder: "আপোনাৰ বার্তা টাইপ কৰক..." },
+    ur: { faqTitle: "سوالات", chatTitle: "چیٹ", loginButton: "ایڈمن لاگ ان", sendButton: "بھیجیں", placeholder: "اپنا پیغام لکھیں..." },
+    fr: { faqTitle: "FAQ", chatTitle: "Chat", loginButton: "Connexion Admin", sendButton: "Envoyer", placeholder: "Tapez votre message..." },
+    es: { faqTitle: "Preguntas frecuentes", chatTitle: "Chat", loginButton: "Inicio de sesión de administrador", sendButton: "Enviar", placeholder: "Escribe tu mensaje..." },
+    de: { faqTitle: "Häufige Fragen", chatTitle: "Chat", loginButton: "Admin-Login", sendButton: "Senden", placeholder: "Schreiben Sie Ihre Nachricht..." },
+    zh: { faqTitle: "常见问题", chatTitle: "聊天", loginButton: "管理员登录", sendButton: "发送", placeholder: "输入您的消息..." },
+    ja: { faqTitle: "よくある質問", chatTitle: "チャット", loginButton: "管理者ログイン", sendButton: "送信", placeholder: "メッセージを入力してください..." },
+    ko: { faqTitle: "자주 묻는 질문", chatTitle: "채팅", loginButton: "관리자 로그인", sendButton: "보내기", placeholder: "메시지를 입력하세요..." },
+    ar: { faqTitle: "الأسئلة الشائعة", chatTitle: "الدردشة", loginButton: "تسجيل الدخول للمسؤول", sendButton: "إرسال", placeholder: "اكتب رسالتك..." },
+    ru: { faqTitle: "Часто задаваемые вопросы", chatTitle: "Чат", loginButton: "Вход для администратора", sendButton: "Отправить", placeholder: "Введите ваше сообщение..." },
+    pt: { faqTitle: "Perguntas Frequentes", chatTitle: "Chat", loginButton: "Login do Administrador", sendButton: "Enviar", placeholder: "Digite sua mensagem..." },
+    it: { faqTitle: "Domande frequenti", chatTitle: "Chat", loginButton: "Accesso Admin", sendButton: "Invia", placeholder: "Scrivi il tuo messaggio..." }
+
+    // ... (keep all other language translations as in your original code)
+};
+
+// Cache for storing translations
+const translationCache = {};
+let selectedLanguage = 'en';
+
+// DOM Elements
+const faqList = document.getElementById('faq-list');
+const chatMessages = document.getElementById('chat-messages');
+const userInput = document.getElementById('user-input');
+const sendButton = document.getElementById('send-button');
+const languageDropdown = document.getElementById('language-dropdown');
+const voiceButton = document.getElementById('voice-button');
+
+// Translation function with error handling and retries
+async function translateText(text, targetLanguage, maxRetries = 3) {
+    if (targetLanguage === 'en' || !text?.trim()) {
+        return text;
+    }
+
+    const cacheKey = `${text}_${targetLanguage}`;
+    if (translationCache[cacheKey]) {
+        return translationCache[cacheKey];
+    }
+
+    let attempts = 0;
+    while (attempts < maxRetries) {
+        try {
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${OPENAI_API_KEY}`,
+                },
+                body: JSON.stringify({
+                    model: "gpt-4",
+                    messages: [
+                        {
+                            role: "system",
+                            content: `Translate the following text to ${targetLanguage}. Maintain any formatting and special characters. Only respond with the translation.`
+                        },
+                        { role: "user", content: text }
+                    ],
+                    temperature: 0.3
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error(`API error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const translation = data.choices[0].message.content.trim();
+            translationCache[cacheKey] = translation;
+            return translation;
+
+        } catch (error) {
+            attempts++;
+            if (attempts === maxRetries) {
+                console.error('Translation failed:', error);
+                return text;
+            }
+            await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempts) * 1000));
+        }
+    }
+}
+
+// Batch translation with chunking
+async function translateBatch(texts, targetLanguage) {
+    if (targetLanguage === 'en') {
+        return texts;
+    }
+
+    const chunkSize = 10;
+    const chunks = [];
+    for (let i = 0; i < texts.length; i += chunkSize) {
+        chunks.push(texts.slice(i, i + chunkSize));
+    }
+
+    const translatedChunks = await Promise.all(chunks.map(async chunk => {
+        try {
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${OPENAI_API_KEY}`,
+                },
+                body: JSON.stringify({
+                    model: "gpt-4",
+                    messages: [
+                        {
+                            role: "system",
+                            content: `Translate each line to ${targetLanguage}. Maintain the original order. Only respond with translations, one per line.`
+                        },
+                        { role: "user", content: chunk.join("\n") }
+                    ],
+                    temperature: 0.3
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Batch translation API error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            return data.choices[0].message.content.split("\n").map(text => text.trim());
+
+        } catch (error) {
+            console.error('Batch translation error:', error);
+            return chunk;
+        }
+    }));
+
+    return translatedChunks.flat();
+}
+
+// FAQ handling
+async function loadFAQs() {
+    try {
+        const response = await fetch('/api/faqs');
+        if (!response.ok) throw new Error("Error fetching FAQs");
+
+        const faqs = await response.json();
+        faqList.innerHTML = '';
+        
+        faqs.forEach(faq => {
+            const questionElement = document.createElement('div');
+            questionElement.classList.add('faq-question');
+            questionElement.textContent = faq.question;
+            questionElement.dataset.originalText = faq.question;
+            questionElement.addEventListener('click', () => {
+                userInput.value = faq.question;
+                sendMessage();
+            });
+            faqList.appendChild(questionElement);
+        });
+    } catch (error) {
+        console.error('Error loading FAQs:', error);
+        faqList.innerHTML = '<div class="error-message">Failed to load FAQs</div>';
+    }
+}
+
+async function translateFAQs(language) {
+    const faqElements = faqList.querySelectorAll('.faq-question');
+    if (!faqElements.length) return;
+
+    try {
+        faqElements.forEach(el => el.classList.add('translating'));
+        const originalTexts = Array.from(faqElements).map(faq => faq.dataset.originalText);
+        const translations = await translateBatch(originalTexts, language);
+
+        faqElements.forEach((faqElement, index) => {
+            faqElement.textContent = translations[index];
+            faqElement.classList.remove('translating');
+        });
+    } catch (error) {
+        console.error('FAQ translation error:', error);
+        faqElements.forEach(el => {
+            el.textContent = el.dataset.originalText;
+            el.classList.remove('translating');
+        });
+    }
+}
+
+// UI Language Update
+async function updateLanguage(language) {
+    selectedLanguage = language;
+    const translation = translations[language];
+    
+    document.getElementById('faq-title').textContent = translation.faqTitle;
+    document.getElementById('chat-title').textContent = translation.chatTitle;
+    document.getElementById('login-button').textContent = translation.loginButton;
+    document.getElementById('send-button').textContent = translation.sendButton;
+    userInput.placeholder = translation.placeholder;
+
+    if (recognition) {
+        recognition.lang = getLanguageCode(language);
+    }
+
+    await translateFAQs(language);
+}
+
+// Chat functionality
+function appendMessage(text, sender) {
+    const messageElement = document.createElement('div');
+    messageElement.classList.add('message', sender);
+    messageElement.textContent = text;
+    chatMessages.appendChild(messageElement);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+async function sendMessage() {
+    const message = userInput.value.trim();
+    if (message === '') return;
+
+    appendMessage(message, 'user');
+    userInput.value = '';
+
+    try {
+        const translatedMessage = await translateText(message, 'en');
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: translatedMessage }),
+        });
+
+        if (!response.ok) throw new Error("Error communicating with bot");
+        const data = await response.json();
+
+        const translatedResponse = await translateText(data.response, selectedLanguage);
+        appendMessage(translatedResponse, 'bot');
+    } catch (error) {
+        console.error('Error:', error);
+        appendMessage('Sorry, an error occurred. Please try again.', 'error');
+    }
+}
+
+// Speech Recognition
+let recognition = null;
+
+function getLanguageCode(language) {
+    const languageCodes = {
+        'en': 'en-US',
+        'hi': 'hi-IN',
+        'kn': 'kn-IN',
+        'te': 'te-IN',
+        'ta': 'ta-IN',
+        'ml': 'ml-IN',
+        'bn': 'bn-IN',
+        'gu': 'gu-IN',
+        'mr': 'mr-IN',
+        'pa': 'pa-IN',
+        'or': 'or-IN',
+        'as': 'as-IN',
+        'ur': 'ur-IN',
+        'fr': 'fr-FR',
+        'es': 'es-ES',
+        'de': 'de-DE',
+        'zh': 'zh-CN',
+        'ja': 'ja-JP',
+        'ko': 'ko-KR',
+        'ar': 'ar-SA',
+        'ru': 'ru-RU',
+        'pt': 'pt-PT',
+        'it': 'it-IT'
+    };
+    return languageCodes[language] || 'en-US';
+}
+
+function initializeSpeechRecognition() {
+    if (!('SpeechRecognition' in window) && !('webkitSpeechRecognition' in window)) {
+        console.warn('Speech recognition not supported');
+        voiceButton.style.display = 'none';
+        return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = getLanguageCode(selectedLanguage);
+
+    recognition.onresult = async (event) => {
+        const voiceInput = event.results[0][0].transcript;
+        try {
+            const translatedInput = await translateText(voiceInput, selectedLanguage);
+            userInput.value = translatedInput;
+            sendMessage();
+        } catch (error) {
+            console.error('Voice input error:', error);
+            alert('Error processing voice input. Please try again.');
+        }
+        voiceButton.classList.remove('listening');
+    };
+
+    recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        voiceButton.classList.remove('listening');
+        handleSpeechError(event.error);
+    };
+
+    recognition.onend = () => {
+        voiceButton.classList.remove('listening');
+    };
+
+    voiceButton.addEventListener('click', () => {
+        try {
+            recognition.start();
+            voiceButton.classList.add('listening');
+        } catch (error) {
+            console.error('Speech recognition error:', error);
+            alert('Could not start speech recognition. Please try again.');
+        }
+    });
+}
+
+function handleSpeechError(error) {
+    const errorMessages = {
+        'no-speech': 'No speech was detected. Please try again.',
+        'audio-capture': 'Audio capture failed. Check your microphone settings.',
+        'not-allowed': 'Speech recognition is not allowed. Please check browser permissions.',
+        'network': 'Network error occurred. Please check your connection.',
+        'aborted': 'Speech recognition was aborted.',
+        'default': 'Speech recognition failed. Please try again.'
+    };
+    alert(errorMessages[error] || errorMessages.default);
+}
+
+// Event Listeners
+sendButton.addEventListener('click', sendMessage);
+userInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendMessage();
+});
+
+languageDropdown.addEventListener('change', (e) => {
+    updateLanguage(e.target.value);
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        await loadFAQs();
+        await updateLanguage('en');
+        initializeSpeechRecognition();
+    } catch (error) {
+        console.error('Initialization error:', error);
+    }
+});
+    </script>
+   
+</body>
+</html>
