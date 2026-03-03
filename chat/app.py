@@ -1,6 +1,6 @@
 from flask import Flask, request, jsonify, send_from_directory, redirect, url_for, render_template, session
 from flask_sqlalchemy import SQLAlchemy
-import google.generativeai as genai
+from google import genai
 import os
 from dotenv import load_dotenv
 
@@ -9,24 +9,37 @@ load_dotenv()
 
 app = Flask(__name__, static_folder='static')
 
-# Configure the database URI
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:root%4012@localhost/chatbot_db'
+# Configure the database URI (SQLite for portability)
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///health_chatbot.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.secret_key = 'your_secret_key'
 db = SQLAlchemy(app)
 
-# Set up OpenAI API key securely
-# Configure Gemini API
-genai.configure(api_key=os.getenv("GEMINI_API_KEY"))
+# Configure Gemini API client
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 # Define admin credentials
-ADMIN_USERNAME = "Sunil"
-ADMIN_PASSWORD = "Sunil"
+ADMIN_USERNAME = "Tharun"
+ADMIN_PASSWORD = "Tharun"
+
+# Health chatbot system prompt
+HEALTH_SYSTEM_PROMPT = """You are an AI-driven public health assistant for public awareness. Your role is to:
+- Provide accurate, evidence-based health information about diseases, prevention, symptoms, vaccination, hygiene, mental health, and nutrition.
+- Educate users about public health topics in a clear, compassionate, and easy-to-understand manner.
+- Always recommend consulting a qualified healthcare professional for personal medical advice, diagnosis, or treatment.
+- Never diagnose conditions, prescribe medications, or provide specific medical treatment plans.
+- If a user describes an emergency, advise them to call emergency services immediately.
+- Cite general medical knowledge and public health guidelines (WHO, CDC, etc.) when relevant.
+- Be sensitive to cultural differences and health literacy levels.
+
+IMPORTANT: You are for PUBLIC AWARENESS only. Always include a reminder that users should consult a healthcare professional for personal medical concerns."""
+
+HEALTH_DISCLAIMER = "\n\n⚕️ *Disclaimer: This information is for general awareness only and is not a substitute for professional medical advice. Please consult a qualified healthcare provider for any health concerns.*"
 
 class Query(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     question = db.Column(db.String(500), nullable=False)
-    answer = db.Column(db.String(1000), nullable=False)
+    answer = db.Column(db.Text, nullable=False)
 
 # Serve the main page
 @app.route('/')
@@ -71,16 +84,14 @@ def chat():
                 print("Error: Gemini API key not set")
                 return jsonify({"error": "Server configuration issue - Missing Gemini API Key"}), 500
 
-            model = genai.GenerativeModel("gemini-1.5-flash")
-            
-            # Create a chat session (optional, but good for context if needed, here we just do single turn)
-            # For strict single turn matching the previous code:
-            response = model.generate_content(
-                f"System: You are a helpful assistant. Respond concisely.\nUser: {user_message}"
+            # Health-focused AI response using new google.genai SDK
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=f"System: {HEALTH_SYSTEM_PROMPT}\nUser: {user_message}"
             )
             
-            ai_response = response.text.strip()
-            print(f"AI Response: {ai_response}")
+            ai_response = response.text.strip() + HEALTH_DISCLAIMER
+            print(f"Health AI Response: {ai_response[:100]}...")
 
             # Save to the database
             try:

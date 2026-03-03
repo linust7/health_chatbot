@@ -1,145 +1,333 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FAQ Management</title>
+    <title>Health Knowledge Base — Admin Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f0f8ff;
+        :root {
+            --primary: #0D9488;
+            --primary-dark: #0F766E;
+            --accent: #1E3A5F;
+            --bg: linear-gradient(135deg, #F0FDFA 0%, #E0F2FE 50%, #F5F3FF 100%);
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border: rgba(13, 148, 136, 0.15);
+            --text: #1E293B;
+            --text-sec: #64748B;
+            --danger: #EF4444;
+            --success: #22C55E;
+            --blue: #3B82F6;
+            --radius: 14px;
         }
 
-        .header {
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            min-height: 100vh;
+            color: var(--text);
+            padding: 0;
+        }
+
+        /* Header */
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 18px 32px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
-            padding: 10px;
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 20px rgba(30, 58, 95, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
-        .header h1 {
-            color: #4CAF50;
-            margin: 0;
+        .dashboard-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
-        .logout-btn {
-            padding: 10px 20px;
-            background-color: #ff4444;
+        .dashboard-brand-icon {
+            width: 42px;
+            height: 42px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .dashboard-brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .dashboard-brand p {
+            font-size: 12px;
+            opacity: 0.75;
+            margin-top: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-back {
+            padding: 9px 18px;
+            background: rgba(255, 255, 255, 0.12);
             color: white;
-            border: none;
-            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
             cursor: pointer;
             text-decoration: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .faq-container {
-            background-color: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.22);
         }
 
+        .btn-logout {
+            padding: 9px 18px;
+            background: rgba(239, 68, 68, 0.85);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #EF4444;
+            transform: translateY(-1px);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            max-width: 1100px;
+            margin: 24px auto 0;
+            padding: 0 24px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(13, 148, 136, 0.08);
+        }
+
+        .stat-card .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: var(--text-sec);
+            margin-top: 2px;
+        }
+
+        /* Content */
+        .content {
+            max-width: 1100px;
+            margin: 20px auto;
+            padding: 0 24px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* FAQ Items */
         .faq-item {
-            border: 1px solid #ddd;
-            margin-bottom: 10px;
-            padding: 15px;
-            border-radius: 5px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 14px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(13, 148, 136, 0.06);
+            transition: box-shadow 0.2s;
         }
 
-        .faq-content {
-            margin-bottom: 10px;
+        .faq-item:hover {
+            box-shadow: 0 4px 16px rgba(13, 148, 136, 0.12);
         }
 
         .faq-content h3 {
-            margin: 0 0 5px 0;
-            color: #333;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-sec);
+            margin-bottom: 4px;
+            font-weight: 600;
         }
 
-        .faq-content p {
-            margin: 0 0 10px 0;
-            color: #666;
+        .faq-content .question-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .faq-content .answer-text {
+            font-size: 13.5px;
+            color: var(--text-sec);
+            line-height: 1.6;
+            background: #F0FDFA;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border-left: 3px solid var(--primary);
         }
 
         .edit-form {
             display: none;
+            margin-top: 12px;
+        }
+
+        .edit-form label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-sec);
+            font-weight: 600;
+            margin-bottom: 4px;
             margin-top: 10px;
         }
 
         .edit-form textarea {
             width: 100%;
-            padding: 8px;
-            margin: 5px 0;
-            border: 1px solid #ddd;
-            border-radius: 4px;
+            padding: 10px 14px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
             resize: vertical;
-            min-height: 60px;
+            min-height: 70px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+
+        .edit-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.08);
         }
 
         .button-group {
             display: flex;
-            gap: 10px;
-            margin-top: 10px;
+            gap: 8px;
+            margin-top: 14px;
         }
 
-        .save-btn, .edit-btn, .delete-btn, .cancel-btn {
-            padding: 8px 15px;
+        .btn {
+            padding: 8px 16px;
             border: none;
-            border-radius: 4px;
+            border-radius: 8px;
             cursor: pointer;
-            font-weight: bold;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
         }
 
-        .save-btn {
-            background-color: #4CAF50;
+        .btn-edit {
+            background: linear-gradient(135deg, var(--blue), #2563EB);
             color: white;
         }
 
-        .edit-btn {
-            background-color: #2196F3;
+        .btn-edit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, var(--danger), #DC2626);
             color: white;
         }
 
-        .cancel-btn {
-            background-color: #999;
+        .btn-delete:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
         }
 
-        .delete-btn {
-            background-color: #ff4444;
-            color: white;
+        .btn-save:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(13, 148, 136, 0.3);
         }
 
-        .error-message {
-            color: #ff4444;
-            margin-top: 5px;
+        .btn-cancel {
+            background: #E5E7EB;
+            color: var(--text);
         }
 
+        .btn-cancel:hover {
+            background: #D1D5DB;
+        }
+
+        /* Status Popup */
         .status-popup {
             display: none;
             position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 25px;
-            border-radius: 5px;
+            top: 80px;
+            right: 24px;
+            padding: 14px 24px;
+            border-radius: 12px;
             color: white;
-            font-weight: bold;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
             z-index: 1000;
-            animation: slideIn 0.3s ease-out;
+            animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Inter', sans-serif;
         }
 
         .status-popup.success {
-            background-color: #4CAF50;
+            background: linear-gradient(135deg, var(--success), #16A34A);
         }
 
         .status-popup.error {
-            background-color: #ff4444;
+            background: linear-gradient(135deg, var(--danger), #DC2626);
         }
 
         @keyframes slideIn {
@@ -147,50 +335,108 @@
                 transform: translateX(100%);
                 opacity: 0;
             }
+
             to {
                 transform: translateX(0);
                 opacity: 1;
             }
         }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-sec);
+        }
+
+        .empty-state .emote {
+            font-size: 48px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
     </style>
 </head>
+
 <body>
-    <div class="header">
-        <h1>FAQ Management</h1>
-        <a href="/logout" class="logout-btn">Logout</a>
+
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="dashboard-brand">
+            <div class="dashboard-brand-icon">🏥</div>
+            <div>
+                <h1>Health Knowledge Base</h1>
+                <p>Manage health Q&A entries for public awareness</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="/" class="btn-back">← Back to Chatbot</a>
+            <a href="/logout" class="btn-logout">Logout</a>
+        </div>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-value" id="total-count">—</div>
+            <div class="stat-label">Total Health Entries</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="ai-count">—</div>
+            <div class="stat-label">AI-Generated Responses</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">🟢</div>
+            <div class="stat-label">System Online</div>
+        </div>
     </div>
 
-    <div class="faq-container">
-        <div id="faq-list">
-            <!-- FAQs will be dynamically loaded here -->
-        </div>
+    <!-- Content -->
+    <div class="content">
+        <h2 class="section-title">📋 Health Q&A Entries</h2>
+        <div id="faq-list"></div>
     </div>
 
     <div id="statusPopup" class="status-popup"></div>
 
     <script>
-        // Function to fetch and display FAQs
         async function loadFAQs() {
             try {
                 const response = await fetch('/api/queries');
-                if (!response.ok) {
-                    throw new Error('Failed to fetch FAQs');
-                }
+                if (!response.ok) throw new Error('Failed to fetch');
                 const faqs = await response.json();
                 const faqList = document.getElementById('faq-list');
                 faqList.innerHTML = '';
 
+                document.getElementById('total-count').textContent = faqs.length;
+                document.getElementById('ai-count').textContent = faqs.length;
+
+                if (faqs.length === 0) {
+                    faqList.innerHTML = `
+                        <div class="empty-state">
+                            <span class="emote">📭</span>
+                            <h3>No health entries yet</h3>
+                            <p>Health Q&A entries will appear here as users interact with the chatbot.</p>
+                        </div>`;
+                    return;
+                }
+
                 faqs.forEach(faq => {
-                    const faqElement = createFAQElement(faq);
-                    faqList.appendChild(faqElement);
+                    faqList.appendChild(createFAQElement(faq));
                 });
             } catch (error) {
-                console.error('Error loading FAQs:', error);
-                showStatusMessage('Failed to load FAQs. Please try again later.', false);
+                showStatusMessage('Failed to load health entries. Please try again.', false);
             }
         }
 
-        // Function to create an FAQ element
         function createFAQElement(faq) {
             const div = document.createElement('div');
             div.className = 'faq-item';
@@ -198,104 +444,88 @@
 
             div.innerHTML = `
                 <div class="faq-content">
-                    <h3>Question:</h3>
+                    <h3>Health Query</h3>
                     <p class="question-text">${faq.question}</p>
-                    <h3>Answer:</h3>
+                    <h3>Health Information</h3>
                     <p class="answer-text">${faq.answer}</p>
                 </div>
                 <div class="edit-form">
-                    <h3>Edit Question:</h3>
+                    <label>Edit Health Query</label>
                     <textarea class="edit-question">${faq.question}</textarea>
-                    <h3>Edit Answer:</h3>
+                    <label>Edit Health Information</label>
                     <textarea class="edit-answer">${faq.answer}</textarea>
                 </div>
                 <div class="button-group">
-                    <button onclick="startEdit(${faq.id})" class="edit-btn">Edit</button>
-                    <button onclick="deleteFAQ(${faq.id})" class="delete-btn">Delete</button>
-                </div>
-            `;
+                    <button onclick="startEdit(${faq.id})" class="btn btn-edit">✏️ Edit</button>
+                    <button onclick="deleteFAQ(${faq.id})" class="btn btn-delete">🗑️ Delete</button>
+                </div>`;
             return div;
         }
 
-        // Function to toggle between editing and updating
         async function startEdit(id) {
             const faqItem = document.querySelector(`[data-faq-id="${id}"]`);
-            const editButton = faqItem.querySelector('.edit-btn');
+            const editButton = faqItem.querySelector('.btn-edit');
 
-            if (editButton.textContent.trim() === 'Update') {
-                // Update FAQ
+            if (editButton.textContent.trim().includes('Update')) {
                 const question = faqItem.querySelector('.edit-question').value;
                 const answer = faqItem.querySelector('.edit-answer').value;
 
                 try {
                     const response = await fetch('/api/update_faq', {
                         method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
+                        headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ id, question, answer })
                     });
 
-                    if (!response.ok) {
-                        throw new Error('Failed to update FAQ');
-                    }
+                    if (!response.ok) throw new Error('Failed to update');
 
-                    // Update UI
                     faqItem.querySelector('.question-text').textContent = question;
                     faqItem.querySelector('.answer-text').textContent = answer;
                     faqItem.querySelector('.edit-form').style.display = 'none';
                     faqItem.querySelector('.faq-content').style.display = 'block';
-                    editButton.textContent = 'Edit';
-
-                    showStatusMessage('FAQ updated successfully!', true);
-                } catch (error) {
-                    console.error('Error:', error);
-                    showStatusMessage('Failed to update FAQ.', false);
+                    editButton.textContent = '✏️ Edit';
+                    editButton.classList.remove('btn-save');
+                    editButton.classList.add('btn-edit');
+                    showStatusMessage('Health entry updated successfully!', true);
+                } catch {
+                    showStatusMessage('Failed to update health entry.', false);
                 }
             } else {
-                // Enable editing
                 faqItem.querySelector('.faq-content').style.display = 'none';
                 faqItem.querySelector('.edit-form').style.display = 'block';
-                editButton.textContent = 'Update';
+                editButton.textContent = '💾 Update';
+                editButton.classList.remove('btn-edit');
+                editButton.classList.add('btn-save');
             }
         }
 
-        // Function to delete FAQ
         async function deleteFAQ(id) {
-            if (confirm('Are you sure you want to delete this FAQ?')) {
+            if (confirm('Are you sure you want to delete this health entry?')) {
                 try {
-                    const response = await fetch(`/api/delete_faq/${id}`, {
-                        method: 'DELETE'
-                    });
-
-                    if (!response.ok) {
-                        throw new Error('Failed to delete FAQ');
-                    }
-
-                    // Remove the FAQ from the DOM
+                    const response = await fetch(`/api/delete_faq/${id}`, { method: 'DELETE' });
+                    if (!response.ok) throw new Error('Failed to delete');
                     document.querySelector(`[data-faq-id="${id}"]`).remove();
-                    showStatusMessage('FAQ deleted successfully!', true);
-                } catch (error) {
-                    console.error('Error:', error);
-                    showStatusMessage('Failed to delete FAQ.', false);
+                    showStatusMessage('Health entry deleted successfully!', true);
+                    // Update count
+                    const remaining = document.querySelectorAll('.faq-item').length;
+                    document.getElementById('total-count').textContent = remaining;
+                    document.getElementById('ai-count').textContent = remaining;
+                } catch {
+                    showStatusMessage('Failed to delete health entry.', false);
                 }
             }
         }
 
-        // Function to show status messages
         function showStatusMessage(message, isSuccess) {
             const popup = document.getElementById('statusPopup');
             popup.textContent = message;
             popup.className = `status-popup ${isSuccess ? 'success' : 'error'}`;
             popup.style.display = 'block';
-
-            setTimeout(() => {
-                popup.style.display = 'none';
-            }, 3000);
+            setTimeout(() => { popup.style.display = 'none'; }, 3000);
         }
 
-        // Load FAQs on page load
         document.addEventListener('DOMContentLoaded', loadFAQs);
     </script>
 </body>
+
 </html>
